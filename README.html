@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>未冕 </title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', 'Cormorant Garamond', 'Cinzel', serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at 20% 10%, #0b0e14, #030507);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .game-container {
+      max-width: 1300px;
+      width: 100%;
+      background: rgba(10, 15, 27, 0.65);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(220, 180, 80, 0.3);
+      box-shadow: 0 20px 40px rgba(0,0,0,0.8), 0 0 0 1px rgba(210, 180, 100, 0.2) inset;
+      border-radius: 48px;
+      padding: 24px 28px;
+      transition: all 0.2s;
+    }
+
+    .title-section {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(230, 200, 120, 0.5);
+      padding-bottom: 12px;
+      margin-bottom: 24px;
+    }
+
+    h1 {
+      font-size: 3.8rem;
+      font-weight: 400;
+      letter-spacing: 12px;
+      text-transform: uppercase;
+      background: linear-gradient(135deg, #f3e7c4 0%, #d4af37 60%, #ffecb3 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-shadow: 0 0 15px #b8860b80;
+      margin-right: 20px;
+    }
+
+    .wave-info {
+      display: flex;
+      gap: 30px;
+      color: #e5d9b5;
+      font-size: 1.3rem;
+      font-weight: 300;
+      text-shadow: 0 0 8px #aa8e5c;
+    }
+
+    .wave-info i { margin-right: 8px; color: #d4af37; }
+
+    .roster-panel {
+      background: rgba(6, 10, 20, 0.7);
+      border-radius: 36px;
+      padding: 24px 20px;
+      margin-bottom: 20px;
+      border: 1px solid #4a3e2b;
+    }
+
+    .section-label {
+      font-size: 1.1rem;
+      text-transform: uppercase;
+      letter-spacing: 6px;
+      color: #c9ad7a;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+    }
+    .section-label i { margin-right: 12px; color: #e4c580; }
+
+    .character-gallery {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      justify-content: center;
+    }
+
+    .char-card {
+      background: #151e28;
+      border: 1px solid #5e4f37;
+      border-radius: 24px;
+      padding: 12px 16px;
+      min-width: 160px;
+      cursor: pointer;
+      transition: all 0.15s;
+      box-shadow: 0 8px 0 #0a0e12;
+      color: #ede5d2;
+    }
+    .char-card:hover {
+      border-color: #dbb86a;
+      transform: translateY(-3px);
+      box-shadow: 0 12px 0 #0a0e12, 0 0 15px #b49450;
+    }
+    .char-name {
+      font-size: 1.4rem;
+      font-weight: 600;
+      color: #f3deae;
+      margin-bottom: 8px;
+    }
+    .char-stats {
+      display: grid;
+      grid-template-columns: repeat(4,1fr);
+      gap: 4px 8px;
+      font-size: 0.85rem;
+    }
+    .stat { display: flex; justify-content: space-between; }
+    .stat span:first-child { opacity: 0.7; }
+
+    .party-slots {
+      display: flex;
+      justify-content: space-around;
+      margin: 24px 0 16px;
+      gap: 20px;
+    }
+    .slot {
+      background: #0e1622c9;
+      border: 2px dashed #7a6a4b;
+      border-radius: 32px;
+      padding: 16px 10px;
+      flex: 1;
+      text-align: center;
+      backdrop-filter: blur(4px);
+      color: #cdba91;
+    }
+    .slot.filled {
+      border: 2px solid #dbb452;
+      background: #1b2533d9;
+    }
+    .slot-label {
+      font-size: 1.2rem;
+      letter-spacing: 4px;
+      margin-bottom: 10px;
+    }
+    .slot-char-name {
+      font-size: 1.6rem;
+      font-weight: bold;
+      color: #efdbae;
+    }
+
+    .action-bar {
+      display: flex;
+      justify-content: center;
+      gap: 30px;
+      margin-top: 15px;
+    }
+    .btn {
+      background: #262e3a;
+      border: 1px solid #b89e64;
+      color: #f0e2c2;
+      padding: 12px 32px;
+      font-size: 1.2rem;
+      border-radius: 60px;
+      cursor: pointer;
+      font-weight: 500;
+      letter-spacing: 3px;
+      box-shadow: 0 5px 0 #0f131a;
+      transition: 0.08s;
+      backdrop-filter: blur(5px);
+    }
+    .btn:hover {
+      background: #3f4b5e;
+      border-color: #e7c576;
+      transform: translateY(-2px);
+      box-shadow: 0 7px 0 #0f131a, 0 0 15px #c2a155;
+    }
+    .btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #0f131a; }
+    .btn-gold {
+      background: #7a5f2e;
+      border-color: #eec77e;
+      color: #120e06;
+      font-weight: bold;
+      text-shadow: 0 1px 2px #ffe2a3;
+    }
+
+    .battlefield { margin-top: 10px; }
+
+    .monster-zone {
+      background: #0c0f16b3;
+      border-radius: 40px;
+      padding: 20px;
+      margin-bottom: 25px;
+      border: 1px solid #6a5d44;
+    }
+
+    .monsters-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      justify-content: center;
+    }
+    .monster-card {
+      background: #1e1b14;
+      border: 1px solid #aa2f2f;
+      border-radius: 30px;
+      padding: 16px 18px;
+      min-width: 170px;
+      color: #fadfcf;
+      box-shadow: 0 6px 0 #2f100b;
+    }
+    .monster-name {
+      font-size: 1.3rem;
+      color: #e0816b;
+    }
+    .hp-bar {
+      background: #2d1c1c;
+      height: 14px;
+      border-radius: 20px;
+      margin: 8px 0;
+      overflow: hidden;
+    }
+    .hp-fill {
+      height: 100%;
+      background: #c94f4f;
+      width: 100%;
+      border-radius: 20px;
+      box-shadow: 0 0 8px #ff6a6a;
+    }
+
+    .party-battle-row {
+      display: flex;
+      gap: 16px;
+      justify-content: center;
+    }
+    .hero-battle-card {
+      background: #141e2a;
+      border: 1px solid #b7a062;
+      border-radius: 36px;
+      padding: 18px 14px;
+      flex: 1;
+      backdrop-filter: blur(6px);
+      box-shadow: 0 8px 0 #080c10;
+      position: relative;
+    }
+    .hero-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 1.4rem;
+    }
+    .position-badge {
+      background: #2b3422;
+      padding: 2px 12px;
+      border-radius: 40px;
+      font-size: 0.9rem;
+      border: 1px solid #b99f5b;
+    }
+    .hero-stats-compact {
+      display: grid;
+      grid-template-columns: repeat(4,1fr);
+      margin: 12px 0;
+      font-size: 0.9rem;
+    }
+    .buff-icons {
+      display: flex;
+      gap: 6px;
+      margin: 6px 0;
+    }
+    .buff-icon {
+      padding: 2px 8px;
+      border-radius: 20px;
+      font-size: 0.7rem;
+      background: #2a1e1e;
+      color: #e0b0b0;
+      border: 1px solid #a05a5a;
+    }
+    .card-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .card-btn {
+      background: #1f2b37;
+      border: 1px solid #ac9a6e;
+      color: #ede1c1;
+      padding: 8px 0;
+      flex: 1;
+      border-radius: 30px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      font-weight: bold;
+      transition: 0.1s;
+      box-shadow: 0 3px 0 #0b1116;
+    }
+    .card-btn.active-action {
+      background: #5f4e2c;
+      border-color: #f3cf7a;
+      box-shadow: 0 0 12px #ffd966;
+    }
+    .card-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .position-controls {
+      display: flex;
+      gap: 20px;
+      justify-content: center;
+      margin: 22px 0 8px;
+    }
+    .log-box {
+      margin-top: 20px;
+      background: #050a10b0;
+      border-radius: 28px;
+      padding: 14px 22px;
+      color: #c6bc9e;
+      max-height: 100px;
+      overflow-y: auto;
+      border: 1px solid #66583b;
+      font-size: 0.95rem;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+<div class="game-container">
+  <div class="title-section">
+    <h1>未冕</h1>
+    <div class="wave-info">
+      <span><i class="fas fa-skull"></i> 第 <span id="waveDisplay">0</span> 波</span>
+      <span><i class="fas fa-trophy"></i> <span id="killCount">0</span></span>
+    </div>
+  </div>
+
+  <div id="rosterScreen" class="roster-panel">
+    <div class="section-label"><i class="fas fa-users"></i> 征召英雄 · 择其三</div>
+    <div id="characterGallery" class="character-gallery"></div>
+    <div class="party-slots">
+      <div id="slotFront" class="slot"><div class="slot-label">⚔️ 前锋</div><div class="slot-char-name">——</div></div>
+      <div id="slotMid" class="slot"><div class="slot-label">🛡️ 中坚</div><div class="slot-char-name">——</div></div>
+      <div id="slotBack" class="slot"><div class="slot-label">✨ 后阵</div><div class="slot-char-name">——</div></div>
+    </div>
+    <div class="action-bar">
+      <button class="btn" id="clearPartyBtn"><i class="fas fa-undo-alt"></i> 清空</button>
+      <button class="btn btn-gold" id="startGameBtn"><i class="fas fa-dragon"></i> 踏入深渊</button>
+    </div>
+  </div>
+
+  <div id="battleScreen" class="battlefield hidden">
+    <div class="monster-zone">
+      <div class="section-label"><i class="fas fa-pastafarianism"></i> 深渊魔物</div>
+      <div id="monstersContainer" class="monsters-grid"></div>
+    </div>
+    <div id="partyContainer" class="party-battle-row"></div>
+    <div class="position-controls">
+      <button class="btn" id="moveFrontToBack"><i class="fas fa-arrow-right"></i> 前锋移至后阵</button>
+      <button class="btn" id="moveMidToFront"><i class="fas fa-arrow-up"></i> 中坚提至前锋</button>
+    </div>
+    <div style="display: flex; justify-content: center; margin: 12px 0;">
+      <button class="btn btn-gold" id="endTurnBtn"><i class="fas fa-hourglass-end"></i> 结束回合 · 敌军行动</button>
+    </div>
+    <div id="battleLog" class="log-box">⚡ 战斗开始，抉择你的指令。</div>
+  </div>
+</div>
+
+<script>
+  (function(){
+    "use strict";
+
+    const RAW_CHARACTERS = [
+      { name:"徐青茗", hp:17, atk:7, def:4, spd:9, agi:7, mag:5, res:4, int:9 },
+      { name:"邬敬源", hp:15, atk:5, def:6, spd:5, agi:3, mag:5, res:9, int:10 },
+      { name:"芙提娅", hp:10, atk:6, def:4, spd:8, agi:9, mag:10, res:3, int:4 },
+      { name:"郭予名", hp:20, atk:6, def:6, spd:6, agi:6, mag:6, res:7, int:8 },
+      { name:"唐珉",   hp:18, atk:8, def:6, spd:7, agi:0, mag:5, res:10, int:7 },
+      { name:"徐清滢", hp:13, atk:4, def:5, spd:5, agi:7, mag:8, res:4, int:9 },
+      { name:"张仁堇", hp:21, atk:7, def:7, spd:6, agi:5, mag:7, res:10, int:6 },
+      { name:"吴阳煜", hp:30, atk:6, def:10, spd:5, agi:2, mag:3, res:9, int:2 },
+      { name:"于泳新", hp:16, atk:3, def:3, spd:10, agi:10, mag:4, res:7, int:8 },
+      { name:"刘醉雪", hp:12, atk:5, def:4, spd:6, agi:6, mag:9, res:5, int:8 },
+      { name:"王允浩", hp:17, atk:10, def:4, spd:7, agi:4, mag:9, res:4, int:6 },
+      { name:"凌玥佳", hp:16, atk:5, def:4, spd:5, agi:9, mag:10, res:5, int:7 },
+      { name:"陈琼玉", hp:20, atk:6, def:6, spd:7, agi:7, mag:6, res:5, int:8 },
+      { name:"郑子焱", hp:8,  atk:3, def:3, spd:5, agi:4, mag:2, res:3, int:6 },
+      { name:"商眸斯", hp:18, atk:8, def:6, spd:9, agi:8, mag:7, res:5, int:9 },
+      { name:"潭逢影", hp:13, atk:6, def:3, spd:7, agi:8, mag:8, res:4, int:8 },
+      { name:"孟敬楠", hp:14, atk:7, def:6, spd:8, agi:10, mag:5, res:3, int:7 },
+      { name:"许善嘉", hp:11, atk:4, def:5, spd:4, agi:5, mag:8, res:4, int:10 }
+    ];
+
+    // 状态类型
+    const STATUS = {
+      FREEZE: '冷冻', BURN: '灼烧', POISON: '中毒', CURSE: '诅咒'
+    };
+
+    let party = [null, null, null];
+    let monsters = [];
+    let wave = 1;
+    let killCount = 0;
+    let battleActive = false;
+    let selectedActions = [null, null, null];
+    let defendBuffs = [false, false, false];
+    let evadeBuffs = [false, false, false];
+    // 每个英雄的状态数组: { type, duration }
+    let heroStatuses = [[], [], []];
+
+    const rosterScreen = document.getElementById('rosterScreen');
+    const battleScreen = document.getElementById('battleScreen');
+    const waveDisplay = document.getElementById('waveDisplay');
+    const killSpan = document.getElementById('killCount');
+    const monstersDiv = document.getElementById('monstersContainer');
+    const partyContainer = document.getElementById('partyContainer');
+    const battleLog = document.getElementById('battleLog');
+    const gallery = document.getElementById('characterGallery');
+    const slotFront = document.getElementById('slotFront');
+    const slotMid = document.getElementById('slotMid');
+    const slotBack = document.getElementById('slotBack');
+
+    // 渲染角色库
+    function renderGallery() {
+      gallery.innerHTML = '';
+      RAW_CHARACTERS.forEach((c) => {
+        const card = document.createElement('div');
+        card.className = 'char-card';
+        card.innerHTML = `
+          <div class="char-name">${c.name}</div>
+          <div class="char-stats">
+            <div class="stat"><span>❤️</span><span>${c.hp}</span></div><div class="stat"><span>⚔️</span><span>${c.atk}</span></div>
+            <div class="stat"><span>🛡️</span><span>${c.def}</span></div><div class="stat"><span>✨速</span><span>${c.spd}</span></div>
+            <div class="stat"><span>🍃敏</span><span>${c.agi}</span></div><div class="stat"><span>🔮魔</span><span>${c.mag}</span></div>
+            <div class="stat"><span>🪄抗</span><span>${c.res}</span></div><div class="stat"><span>📿智</span><span>${c.int}</span></div>
+          </div>
+        `;
+        card.addEventListener('click', () => assignCharacterToParty(c));
+        gallery.appendChild(card);
+      });
+    }
+
+    function assignCharacterToParty(char) {
+      let idx = party.findIndex(c => c === null);
+      if (idx === -1) idx = 0;
+      const newParty = [...party];
+      newParty[idx] = { ...char, currentHp: char.hp, maxHp: char.hp };
+      party = newParty;
+      updateSlotDisplay();
+    }
+
+    function updateSlotDisplay() {
+      const slots = [slotFront, slotMid, slotBack];
+      slots.forEach((slot, i) => {
+        const char = party[i];
+        if (char) {
+          slot.classList.add('filled');
+          slot.querySelector('.slot-char-name').textContent = char.name;
+        } else {
+          slot.classList.remove('filled');
+          slot.querySelector('.slot-char-name').textContent = '——';
+        }
+      });
+    }
+
+    function clearParty() {
+      party = [null, null, null];
+      updateSlotDisplay();
+    }
+
+    function startGame() {
+      if (party.every(c => c === null)) {
+        alert('至少选择一位英雄踏入深渊');
+        return;
+      }
+      party = party.map(c => c ? { ...c, currentHp: c.hp, maxHp: c.hp } : null);
+      wave = 1; killCount = 0;
+      heroStatuses = [[], [], []];
+      updateWaveUI();
+      battleActive = true;
+      rosterScreen.classList.add('hidden');
+      battleScreen.classList.remove('hidden');
+      selectedActions = [null, null, null];
+      defendBuffs = [false, false, false];
+      evadeBuffs = [false, false, false];
+      spawnWave();
+      renderBattlefield();
+      addLog('⚔️ 第 ' + wave + ' 波 · 深渊涌动');
+    }
+
+    const MONSTER_TYPES = {
+      '教徒':   { baseHp:5, atk:1, def:1, spd:1, agi:1, onHit: null },
+      '教主':   { baseHp:10, atk:2, def:2, spd:2, agi:2, onHit: (targetIdx) => {
+        addStatus(targetIdx, STATUS.FREEZE, 2);
+        addStatus(targetIdx, STATUS.BURN, 2);
+        addLog(`❄️🔥 教主施加冷冻+灼烧 2回合`);
+      }},
+      '恶魔':   { baseHp:8, atk:4, def:0, spd:2, agi:1, onHit: (targetIdx) => {
+        addStatus(targetIdx, STATUS.CURSE, 3);
+        addLog(`💀 恶魔施加诅咒 3回合`);
+      }},
+      '异端':   { baseHp:12, atk:1, def:4, spd:1, agi:1, onHit: (targetIdx) => {
+        addStatus(targetIdx, STATUS.POISON, 3);
+        addLog(`☠️ 异端施加中毒 3回合`);
+      }},
+      '地缚灵': { baseHp:7, atk:2, def:1, spd:3, agi:3, onHit: null },
+      '混沌':   { baseHp:9, atk:3, def:2, spd:2, agi:1, onHit: null },
+      '咒缚':   { baseHp:6, atk:2, def:1, spd:3, agi:4, onHit: null },
+      '使徒':   { baseHp:10, atk:2, def:3, spd:2, agi:2, onHit: null },
+      '噬魂':   { baseHp:14, atk:3, def:2, spd:2, agi:2, onHit: null }
+    };
+    const MONSTER_NAMES = Object.keys(MONSTER_TYPES);
+
+    function spawnWave() {
+      const count = wave === 1 ? 1 : Math.min(5, 1 + Math.floor(wave / 2));
+      monsters = [];
+      for (let i=0; i<count; i++) {
+        monsters.push(createMonster(wave));
+      }
+    }
+
+    function createMonster(waveLevel) {
+      const name = MONSTER_NAMES[Math.floor(Math.random() * MONSTER_NAMES.length)];
+      const template = MONSTER_TYPES[name];
+      const scale = 1 + (waveLevel - 1) * 0.25;
+      return {
+        id: 'm'+Date.now()+Math.random(),
+        name, 
+        hp: Math.floor(template.baseHp * scale), maxHp: Math.floor(template.baseHp * scale),
+        atk: Math.floor(template.atk * scale),
+        def: Math.floor(template.def * scale),
+        spd: Math.max(1, Math.floor(template.spd * scale)),
+        agi: Math.max(1, Math.floor(template.agi * scale)),
+        onHit: template.onHit
+      };
+    }
+
+    function nextWave() {
+      wave++;
+      updateWaveUI();
+      spawnWave();
+      selectedActions = [null,null,null];
+      defendBuffs = [false,false,false];
+      evadeBuffs = [false,false,false];
+      renderBattlefield();
+      addLog(`🌊 第 ${wave} 波 · 敌势更盛`);
+    }
+
+    function updateWaveUI() {
+      waveDisplay.textContent = wave;
+      killSpan.textContent = killCount;
+    }
+
+    function renderBattlefield() {
+      renderMonsters();
+      renderPartyCards();
+    }
+
+    function renderMonsters() {
+      monstersDiv.innerHTML = '';
+      monsters.forEach((m) => {
+        const card = document.createElement('div');
+        card.className = 'monster-card';
+        const hpPercent = (m.hp / m.maxHp) * 100;
+        card.innerHTML = `
+          <div class="monster-name">${m.name}</div>
+          <div>❤️ ${m.hp}/${m.maxHp}</div>
+          <div class="hp-bar"><div class="hp-fill" style="width:${hpPercent}%;"></div></div>
+          <div style="font-size:0.8rem;">⚔️${m.atk} 🛡️${m.def} ✨${m.spd} 🍃${m.agi}</div>
+        `;
+        monstersDiv.appendChild(card);
+      });
+    }
+
+    function renderPartyCards() {
+      partyContainer.innerHTML = '';
+      const positions = ['前锋','中坚','后阵'];
+      party.forEach((char, idx) => {
+        if (!char) return;
+        const card = document.createElement('div');
+        card.className = 'hero-battle-card';
+        const hpPercent = (char.currentHp / char.maxHp) * 100;
+        const action = selectedActions[idx];
+        const statusHtml = renderStatusIcons(idx);
+        card.innerHTML = `
+          <div class="hero-header">
+            <span>${char.name}</span>
+            <span class="position-badge">${positions[idx]}</span>
+          </div>
+          <div>❤️ ${char.currentHp}/${char.maxHp}</div>
+          <div class="hp-bar"><div class="hp-fill" style="width:${hpPercent}%; background:#3a9b5e;"></div></div>
+          <div class="hero-stats-compact">
+            <span>⚔️${char.atk}</span><span>🛡️${char.def}</span><span>✨${char.spd}</span><span>🍃${char.agi}</span>
+            <span>🔮${char.mag}</span><span>📿${char.int}</span>
+          </div>
+          ${statusHtml}
+          <div class="card-actions">
+            <button class="card-btn ${action==='attack'?'active-action':''}" data-idx="${idx}" data-act="attack">⚔️斩</button>
+            <button class="card-btn ${action==='defend'?'active-action':''}" data-idx="${idx}" data-act="defend">🛡️御</button>
+            <button class="card-btn ${action==='evade'?'active-action':''}" data-idx="${idx}" data-act="evade">🍃闪</button>
+            <button class="card-btn ${action==='recover'?'active-action':''}" data-idx="${idx}" data-act="recover">✨愈</button>
+          </div>
+        `;
+        partyContainer.appendChild(card);
+      });
+      document.querySelectorAll('.card-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const idx = btn.dataset.idx;
+          const act = btn.dataset.act;
+          if (idx !== undefined) setPlayerAction(parseInt(idx), act);
+        });
+      });
+    }
+
+    function renderStatusIcons(idx) {
+      const statuses = heroStatuses[idx] || [];
+      if (statuses.length === 0) return '';
+      let html = '<div class="buff-icons">';
+      statuses.forEach(s => {
+        let icon = '';
+        if (s.type === STATUS.FREEZE) icon = '❄️冷冻';
+        else if (s.type === STATUS.BURN) icon = '🔥灼烧';
+        else if (s.type === STATUS.POISON) icon = '☠️中毒';
+        else if (s.type === STATUS.CURSE) icon = '💀诅咒';
+        html += `<span class="buff-icon">${icon} ${s.duration}</span>`;
+      });
+      html += '</div>';
+      return html;
+    }
+
+    function setPlayerAction(index, action) {
+      if (!battleActive) return;
+      if (!party[index] || party[index].currentHp <= 0) return;
+      selectedActions[index] = action;
+      renderPartyCards();
+    }
+
+    function moveFrontToBack() {
+      if (!battleActive) return;
+      if (party[0] && party[1] && party[2]) {
+        [party[0], party[1], party[2]] = [party[1], party[2], party[0]];
+      } else if (party[0]) {
+        const front = party[0];
+        party[0] = party[1]; party[1] = party[2]; party[2] = front;
+      }
+      syncArraysAfterSwap([0,1,2], [1,2,0]);
+      renderBattlefield();
+      addLog('🔄 阵型变换 · 前锋退至后阵');
+    }
+    function moveMidToFront() {
+      if (!battleActive) return;
+      if (party[1]) {
+        [party[0], party[1]] = [party[1], party[0]];
+        syncArraysAfterSwap([0,1], [1,0]);
+      }
+      renderBattlefield();
+      addLog('⬆️ 中坚提至前锋');
+    }
+
+    function syncArraysAfterSwap(indices, newOrder) {
+      // 同步 defendBuffs, evadeBuffs, selectedActions, heroStatuses
+      const oldDef = [...defendBuffs], oldEva = [...evadeBuffs], oldAct = [...selectedActions], oldStat = heroStatuses.map(s => [...s]);
+      indices.forEach((origIdx, i) => {
+        const newIdx = newOrder[i];
+        defendBuffs[newIdx] = oldDef[origIdx];
+        evadeBuffs[newIdx] = oldEva[origIdx];
+        selectedActions[newIdx] = oldAct[origIdx];
+        heroStatuses[newIdx] = oldStat[origIdx];
+      });
+    }
+
+    function calculateHitRate(attackerSpd, defenderAgi) {
+      const denom = defenderAgi + attackerSpd;
+      return denom <= 0 ? 0.5 : attackerSpd / denom;
+    }
+
+    function addStatus(heroIdx, type, duration) {
+      if (!party[heroIdx]) return;
+      heroStatuses[heroIdx].push({ type, duration });
+    }
+
+    function processStatuses() {
+      // 回合开始时触发dot (灼烧/中毒)
+      party.forEach((hero, idx) => {
+        if (!hero || hero.currentHp <= 0) return;
+        heroStatuses[idx] = heroStatuses[idx].filter(s => {
+          if (s.type === STATUS.BURN || s.type === STATUS.POISON) {
+            hero.currentHp = Math.max(0, hero.currentHp - 1);
+            addLog(`${hero.name} 受到${s.type}伤害 1点`);
+          }
+          s.duration -= 1;
+          return s.duration > 0;
+        });
+      });
+    }
+
+    function executeTurn() {
+      if (!battleActive) return;
+      const aliveIndices = party.reduce((arr, c, i)=> c && c.currentHp>0 ? arr.concat(i) : arr, []);
+      if (aliveIndices.some(i => !selectedActions[i])) {
+        addLog('⚠️ 尚有英雄未下达指令');
+        return;
+      }
+
+      // 玩家行动
+      const playerUnits = aliveIndices.map(i => ({ idx: i, char: party[i], spd: party[i].spd }));
+      playerUnits.sort((a,b) => b.spd - a.spd);
+      
+      for (let u of playerUnits) {
+        if (party[u.idx].currentHp <= 0) continue;
+        const action = selectedActions[u.idx];
+        const char = party[u.idx];
+        const frozen = heroStatuses[u.idx].some(s => s.type === STATUS.FREEZE);
+        if (action === 'attack') {
+          if (frozen) { addLog(`${char.name} 被冷冻，无法攻击`); continue; }
+          const target = selectRandomMonster();
+          if (target) performAttack(char, target);
+        } else if (action === 'defend') {
+          defendBuffs[u.idx] = true;
+          addLog(`${char.name} 举盾防御 · 抗性提升等同自身防御`);
+        } else if (action === 'evade') {
+          if (frozen) { addLog(`${char.name} 被冷冻，无法闪避`); continue; }
+          evadeBuffs[u.idx] = true;
+          addLog(`${char.name} 灵巧闪避`);
+        } else if (action === 'recover') {
+          const heal = char.mag;
+          char.currentHp = Math.min(char.maxHp, char.currentHp + heal);
+          addLog(`${char.name} 愈合 +${heal} HP`);
+        }
+      }
+
+      // 怪物行动 (防御机制增强：防御状态下额外减伤数值 = 英雄自身防御力)
+      for (let mon of monsters) {
+        if (mon.hp <= 0) continue;
+        const targetIdx = selectRandomPlayerTarget();
+        if (targetIdx === -1) continue;
+        const target = party[targetIdx];
+        if (!target || target.currentHp <= 0) continue;
+        
+        const frozen = heroStatuses[targetIdx].some(s => s.type === STATUS.FREEZE);
+        const hitChance = calculateHitRate(mon.spd, target.agi + (evadeBuffs[targetIdx] ? 5 : 0) + (frozen ? -10 : 0));
+        if (Math.random() < hitChance) {
+          // ✨ 核心修改：防御时增加的攻击抗性 = 己方防御数值（原固定值4 → target.def）
+          let extraDefense = defendBuffs[targetIdx] ? target.def : 0;
+          let dmg = Math.max(1, mon.atk - target.def - extraDefense);
+          target.currentHp = Math.max(0, target.currentHp - dmg);
+          addLog(`💥 ${mon.name} 击中 ${target.name} 造成 ${dmg} 伤害`);
+          // 诅咒效果: 被攻击时额外受1伤
+          if (heroStatuses[targetIdx].some(s => s.type === STATUS.CURSE)) {
+            target.currentHp = Math.max(0, target.currentHp - 1);
+            addLog(`💀 诅咒反噬 ${target.name} 1点伤害`);
+          }
+          // 怪物命中特效
+          if (mon.onHit) mon.onHit(targetIdx);
+        } else {
+          addLog(`🍃 ${mon.name} 攻击落空`);
+        }
+      }
+
+      // 回合结束处理dot
+      processStatuses();
+
+      defendBuffs = [false,false,false];
+      evadeBuffs = [false,false,false];
+      selectedActions = [null,null,null];
+
+      monsters = monsters.filter(m => m.hp > 0);
+      if (party.every(c => !c || c.currentHp <= 0)) {
+        addLog('💀 全军覆没 · 未冕之路终结');
+        battleActive = false;
+        renderBattlefield();
+        return;
+      }
+      
+      if (monsters.length === 0) {
+        killCount += wave;
+        updateWaveUI();
+        addLog(`✨ 第 ${wave} 波肃清 · 晋升下一波`);
+        nextWave();
+      } else {
+        renderBattlefield();
+      }
+      updateWaveUI();
+    }
+
+    function performAttack(attacker, defender) {
+      const hitChance = calculateHitRate(attacker.spd, defender.agi);
+      if (Math.random() < hitChance) {
+        let dmg = Math.max(1, attacker.atk - defender.def);
+        const critRate = attacker.int / 20;
+        if (Math.random() < critRate) {
+          dmg = Math.floor(dmg * 1.5);
+          addLog(`✨ 暴击！`);
+        }
+        defender.hp = Math.max(0, defender.hp - dmg);
+        addLog(`${attacker.name} 斩击 ${defender.name} 造成 ${dmg} 点伤害`);
+      } else {
+        addLog(`${attacker.name} 的攻击被 ${defender.name} 闪避`);
+      }
+    }
+
+    function selectRandomMonster() {
+      const alive = monsters.filter(m => m.hp > 0);
+      return alive.length ? alive[Math.floor(Math.random()*alive.length)] : null;
+    }
+    function selectRandomPlayerTarget() {
+      const alive = party.reduce((arr, c, i)=> c && c.currentHp>0 ? arr.concat(i) : arr, []);
+      return alive.length ? alive[Math.floor(Math.random()*alive.length)] : -1;
+    }
+
+    function addLog(msg) {
+      battleLog.innerHTML = msg + '<br>' + battleLog.innerHTML;
+      if (battleLog.children.length > 5) battleLog.removeChild(battleLog.lastChild);
+    }
+
+    document.getElementById('clearPartyBtn').addEventListener('click', clearParty);
+    document.getElementById('startGameBtn').addEventListener('click', startGame);
+    document.getElementById('moveFrontToBack').addEventListener('click', moveFrontToBack);
+    document.getElementById('moveMidToFront').addEventListener('click', moveMidToFront);
+    document.getElementById('endTurnBtn').addEventListener('click', executeTurn);
+
+    renderGallery();
+    updateSlotDisplay();
+  })();
+</script>
+</body>
+</html> 
+
